@@ -18,7 +18,7 @@ The catalog lives entirely in Postgres — assets, lineage, glossary, teams, use
 volume attached to the service holds only Marmot's plugin cache, which is rebuildable.
 
 Two things are worth knowing before the first deploy. Marmot installs its connector plugins from a
-container registry when it starts — 71 in 0.13.0, measured at about 1.7 GiB — and there is no setting to
+container registry when it starts — 71 in 0.14.0, measured at about 1.7 GiB — and there is no setting to
 narrow that list, so the first boot takes a few minutes and the volume exists to make sure you only
 pay for it once.
 And Marmot's built-in account is `admin:admin` until it is changed, which this template does on your
@@ -47,7 +47,7 @@ behalf before the public listener ever opens.
 ### Deployment Dependencies
 
 - Upstream project: [marmotdata/marmot](https://github.com/marmotdata/marmot) (MIT), image
-  `ghcr.io/marmotdata/marmot:0.13.0`.
+  `ghcr.io/marmotdata/marmot:0.14.0`.
 - Upstream documentation: [Marmot docs](https://marmotdata.io/docs/introduction).
 - Template source: [RockinPaul/marmot_railway_template](https://github.com/RockinPaul/marmot_railway_template) (MIT).
 
@@ -72,6 +72,10 @@ API for stable references; reads need `assets:view`, writes need `assets:manage`
 replace the former `assets:preview` permission. Review custom roles and API clients. Marmot's signed
 plugin-index checks and automatic security updates remain enabled, so cache versions may change
 between image releases.
+
+**Version 0.14:** changing your own password in Marmot now asks for the current one, and a
+password an admin sets for someone else must be replaced at their next sign-in. Lineage follows
+the OpenLineage spec.
 
 **Keep `MARMOT_ENCRYPTION_SEED`.** Marmot encrypts stored pipeline credentials with
 XChaCha20-Poly1305, whose key must be exactly 32 bytes — not something a random secret string can

@@ -10,7 +10,7 @@ Railway, with the default `admin:admin` credential replaced before the service i
 
 | Service | Base | Public | Role |
 |---|---|---|---|
-| `marmot` | `ghcr.io/marmotdata/marmot:0.13.0` | **yes** | Catalog UI, REST API, MCP endpoint. |
+| `marmot` | `ghcr.io/marmotdata/marmot:0.14.0` | **yes** | Catalog UI, REST API, MCP endpoint. |
 | `Postgres` | Railway's `postgres-ssl` | no | All catalog state. Marmot runs its own migrations. |
 
 Marmot ships as a single static Go binary with the frontend embedded, running as a non-root user —
@@ -38,7 +38,7 @@ The deploy form asks for nothing you have to invent.
    cataloguing sources.
 
 **The first boot is slow, and it is not broken.** Marmot installs its core plugins from `ghcr.io`
-when it starts — 71 in 0.13.0, measured at about 1.7 GiB — and there is no setting to narrow that list,
+when it starts — 71 in 0.14.0, measured at about 1.7 GiB — and there is no setting to narrow that list,
 only to switch it off. The 5 GB volume turns this into a one-time cost: later deployments reuse the
 cache. Expect a few minutes the first time, which is why the healthcheck timeout is generous.
 Marmot also checks a signed plugin index in the background and defaults to security updates;
@@ -60,6 +60,15 @@ and the password stays whatever it was changed to — including by a person who 
 Only HTTP 401 with `error: "Invalid credentials"` proves that the default login was rejected.
 Transport errors, unexpected HTTP responses and invalid success JSON stop startup. Bootstrap
 credentials stay in private temporary files rather than process arguments.
+
+## Version 0.14 password changes and lineage
+
+Changing your own password now needs the current one (`current_password` in
+`POST /api/v1/users/update-password`); only an account waiting on a forced change is exempt, and a
+password an admin sets for another user now forces that user to choose a new one. The first-boot
+bootstrap is unaffected: Marmot seeds `admin:admin` with a forced change, so the loopback pass still
+replaces it without the old password. 0.14 also follows the OpenLineage spec for lineage events and
+records run history (migrations 000084 and 000085 run on the first start).
 
 ## Version 0.13 API and permissions
 
